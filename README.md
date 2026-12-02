@@ -1,56 +1,194 @@
-# Cypher — Job Readiness Platform
+# Cypher – AI-Powered Resume Analysis & Job Readiness Platform
 
-Your Cypher frontend, now connected to a real backend, database and JWT login.
+Cypher is an AI-powered career preparation platform designed to help job seekers evaluate their resumes, identify skill gaps, prepare for technical assessments, and improve their interview readiness.
 
-```
-cypher/
-├── frontend/      React 19 + Vite + React Router        → http://localhost:5173
-├── backend/       FastAPI + PyMongo (MongoDB) + JWT            → http://localhost:8000/api
-├── SETUP.md       Start here: step-by-step setup
-├── JWT_GUIDE.md   How login tokens work and how to configure them
-└── DATABASE.md    Collections, indexes, Atlas / local MongoDB, backups
-```
+The platform connects resume analysis with structured career preparation tools to provide a more organised and personalised job-readiness experience.
 
-| Layer | What it uses |
+## Features
+
+- **Resume Analysis:** Upload and analyse resumes to understand their strengths and areas for improvement.
+- **Job Description Matching:** Compare resume content against job descriptions.
+- **ATS Compatibility:** Evaluate resume relevance against a target job role.
+- **Skill Gap Analysis:** Identify skills that need improvement based on career requirements.
+- **Personalised Preparation Plan:** Track learning milestones through a structured 14-day preparation roadmap.
+- **Technical Assessments:** Practise technical questions and evaluate subject knowledge.
+- **Mock Interviews:** Practise interview questions and review performance.
+- **AI-Powered Suggestions:** Get resume improvement recommendations using Google Gemini, when API access is configured.
+- **User Authentication:** Secure registration and login functionality.
+
+## Technology Stack
+
+| Component | Technologies |
 |---|---|
-| Frontend | React, React Router, your existing Cypher design/CSS/logo (no new dependencies) |
-| API | FastAPI (interactive docs at `/api/docs`) |
-| Database | MongoDB (local server or MongoDB Atlas free tier) via PyMongo |
-| Auth | bcrypt passwords, short-lived JWT access token + rotating HttpOnly refresh cookie |
-| AI (optional) | Google Gemini for interview feedback and resume suggestions; off unless you add a key |
+| Frontend | React, Vite, JavaScript |
+| Backend | Python, FastAPI |
+| Database | MongoDB Atlas, PyMongo |
+| Authentication | JWT, bcrypt |
+| AI Integration | Google Gemini API |
+| API Testing | Swagger UI |
+| Development Tools | Git, GitHub, VS Code |
 
-## What changed from the uploaded frontend
-- **localStorage demo data is gone.** Everything is stored per user in the database.
-- **Login is real**: register, login, logout, log out of all devices, change password, delete account.
-- **Dashboard pages are protected**; a logged-out visitor is sent to `/login`.
-- **Resume upload really parses PDF / DOCX / TXT** on the server (the old frontend only read `.txt`).
-- **Assessments are graded on the server**, correct answers never reach the browser, and
-  `/dashboard/assessments/:id` now shows a review of a finished attempt.
-- **`/dashboard/applications/:id`** shows an application's detail and lets you change its status.
-- **Progress chart uses your real history** instead of fixed demo values.
-- **Readiness no longer assumes numbers.** The old formula filled missing parts with 55 (resume) and
-  50 (assessments), so a brand-new user saw about 17%. Missing parts now count as 0, so a new
-  account shows 0% and the score rises only as you do things. Weights are unchanged:
-  35% skill ratings, 20% preparation tasks, 25% resume match, 20% assessments.
-- **Mock interview** answers are submitted for feedback. Without an AI key, simple rules score
-  length, structure and evidence. They cannot judge whether an answer is correct, and the
-  screen says so.
+## Application Architecture
 
-## Honest limitations
-- Skill detection is keyword matching against a built-in list (`backend/app/services/skills.py`). A skill not in the list is not detected. The resume "ATS score" is a
-  keyword estimate, not a real ATS score.
-- Scanned/image-only PDFs and old `.doc` files cannot be read.
-- Gemini integration follows Google's documented REST API but was **not tested with a live key**.
-- Tested against a real MongoDB **4.0.3** server and an in-memory fake (`mongomock`). It was **not** run against
-  MongoDB Atlas itself or a current MongoDB 7/8 server; only basic operations are used, but test your Atlas connection once.
-- No multi-document transactions: a failure between two writes (e.g. a record and its activity log) can leave one of them missing.
-- No email verification or password-reset-by-email. Reminders are saved as preferences only; nothing sends email.
-- The login rate limiter is in memory, which is fine for one server process only.
-- Indexes are created automatically at start-up. MongoDB is schemaless, so there are no table migrations; see DATABASE.md for changing document shapes.
+Cypher follows a frontend–backend architecture.
 
-## Verified
-- Backend: 22 automated tests pass (`cd backend && pytest`): auth, JWT tampering/expiry/alg=none,
-  refresh rotation and replay detection, per-user data isolation, uploads, scoring, grading.
-- Frontend: production build succeeds; your real `src/services/api.js` was exercised end to end
-  against the running server (19 checks: session restore, auto-refresh, parallel refresh, upload, full flow).
-- Not done: clicking through the UI in a real browser. Please do the walkthrough in SETUP.md §6.
+- **Frontend:** React application responsible for the user interface and user interactions.
+- **Backend:** FastAPI handles authentication, application logic, resume processing and API requests.
+- **Database:** MongoDB Atlas stores application data.
+- **AI Integration:** Google Gemini API supports AI-powered resume recommendations.
+
+## Project Structure
+
+```text
+cypher/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── ...
+│   ├── requirements.txt
+│   └── .env
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── public/
+│   └── package.json
+│
+├── README.md
+└── .gitignore
+```
+
+*Note: Folder contents may vary depending on the final implementation.*
+
+## Getting Started
+
+Follow these instructions to run Cypher locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/cypher.git
+cd cypher
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment.
+
+**Windows PowerShell:**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Create a `.env` file in the backend directory and configure:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+MONGODB_DB=your_database_name
+JWT_SECRET=your_secret_key
+
+FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+COOKIE_SECURE=false
+COOKIE_SAMESITE=lax
+COOKIE_DOMAIN=
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+Start the backend:
+
+```bash
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Backend URL:
+
+`http://localhost:8000`
+
+API documentation:
+
+`http://localhost:8000/api/docs`
+
+### 3. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Frontend URL:
+
+`http://localhost:5173`
+
+## Environment Variables
+
+| Variable | Purpose |
+|---|---|
+| MONGODB_URI | MongoDB Atlas connection string |
+| MONGODB_DB | Database name |
+| JWT_SECRET | Secret used for JWT authentication |
+| FRONTEND_ORIGINS | Allowed frontend origins |
+| COOKIE_SECURE | Secure cookie configuration |
+| COOKIE_SAMESITE | Cookie SameSite configuration |
+| COOKIE_DOMAIN | Optional cookie domain |
+| GEMINI_API_KEY | Google Gemini API key |
+| GEMINI_MODEL | Gemini model identifier |
+
+**Important:** Never commit `.env` files, API keys, database credentials or authentication secrets to GitHub.
+
+## Future Enhancements
+
+- More advanced role-specific technical assessments.
+- Improved AI-based resume evaluation.
+- Enhanced job-role recommendations.
+- Advanced interview performance analytics.
+- Personalised learning recommendations.
+- Production deployment and scalability improvements.
+
+## Project Objective
+
+Cypher aims to bridge the gap between academic knowledge and industry expectations by helping individuals understand their current skills, identify improvement areas and prepare more effectively for employment opportunities.
+
+## License
+
+This project is currently developed as an academic and portfolio project. Licensing details can be added when the project license is finalised.
